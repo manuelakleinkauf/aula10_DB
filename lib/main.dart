@@ -1,25 +1,30 @@
+import 'package:exdb/repository/cidade_repository.dart';
 import 'package:exdb/view/lista_cliente.dart';
+import 'package:exdb/viewmodel/cidade_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'viewmodel/cliente_viewmodel.dart';
 import 'repository/cliente_repository.dart';
 import 'db/db_helper.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-// Ponto de entrada da aplicação
-Future<void> main() async {
-  // Garante que plugins nativos estejam inicializados antes de usar path_provider/sqflite
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox('clientes');
+  await Hive.openBox('cidades');
 
-  // (Opcional) Inicializa o banco explicitamente para evitar atrasos na primeira operação
-  await DatabaseHelper.instance.database;
-
-  // Executa o app dentro de um Provider que injeta o ViewModel (MVVM)
   runApp(
     MultiProvider(
       providers: [
-        // Fornece uma instância de ClienteViewModel para toda a árvore de widgets
         ChangeNotifierProvider(
           create: (_) => ClienteViewModel(ClienteRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CidadeViewModel(CidadeRepository()),
         ),
       ],
       child: const MyApp(),
@@ -27,7 +32,6 @@ Future<void> main() async {
   );
 }
 
-// Widget raiz da aplicação
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 

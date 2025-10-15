@@ -117,7 +117,7 @@ class ClienteViewModel extends ChangeNotifier {
       dataNascimento: dataNascimento,
       cidadeNascimento: cidadeNascimento,
     );
-    await _repository.atualizar(cliente);
+    await _repository.atualizar(codigo, cliente);
     await loadClientes(_ultimoFiltro);
   }
 

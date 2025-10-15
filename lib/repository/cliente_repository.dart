@@ -1,54 +1,53 @@
+import 'package:hive_flutter/hive_flutter.dart';
 import '../model/cliente.dart';
-import '../db/db_helper.dart';
 
 abstract class IClienteRepository {
-  Future<int> inserir(Cliente cliente);
-  Future<int> atualizar(Cliente cliente);
-  Future<int> excluir(int codigo);
+  Future<void> inserir(Cliente cliente);
+  Future<void> atualizar(int index, Cliente cliente);
+  Future<void> excluir(int index);
   Future<List<Cliente>> buscar({String filtro = ''});
 }
 
 class ClienteRepository implements IClienteRepository {
-  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  static const String boxName = 'clientes';
+
+  Future<Box> get _box async => await Hive.openBox(boxName);
 
   @override
-  Future<int> inserir(Cliente cliente) async {
-    final db = await _dbHelper.database;
-    return await db.insert('clientes', cliente.toMap());
+  Future<void> inserir(Cliente cliente) async {
+    final box = await _box;
+    await box.add(cliente.toMap());
   }
 
   @override
-  Future<int> atualizar(Cliente cliente) async {
-    final db = await _dbHelper.database;
-    return await db.update(
-      'clientes',
-      cliente.toMap(),
-      where: 'codigo = ?',
-      whereArgs: [cliente.codigo],
-    );
+  Future<void> atualizar(int index, Cliente cliente) async {
+    final box = await _box;
+    await box.putAt(index, cliente.toMap());
   }
 
   @override
-  Future<int> excluir(int codigo) async {
-    final db = await _dbHelper.database;
-    return await db.delete(
-      'clientes',
-      where: 'codigo = ?',
-      whereArgs: [codigo],
-    );
+  Future<void> excluir(int index) async {
+    final box = await _box;
+    await box.deleteAt(index);
   }
 
   @override
   Future<List<Cliente>> buscar({String filtro = ''}) async {
-    final db = await _dbHelper.database;
-    final List<Map<String, dynamic>> maps = filtro.isEmpty
-        ? await db.query('clientes', orderBy: 'nome')
-        : await db.query(
-            'clientes',
-            where: 'nome LIKE ?',
-            whereArgs: ['%$filtro%'],
-            orderBy: 'nome',
-          );
-    return maps.map((m) => Cliente.fromMap(m)).toList();
+    final box = await _box;
+    final List<Map<String, dynamic>> all = box.values
+        .cast<Map<String, dynamic>>()
+        .toList();
+
+    final filtered = filtro.isEmpty
+        ? all
+        : all
+              .where(
+                (m) => (m['nome'] as String).toLowerCase().contains(
+                  filtro.toLowerCase(),
+                ),
+              )
+              .toList();
+
+    return filtered.map((m) => Cliente.fromMap(m)).toList();
   }
 }

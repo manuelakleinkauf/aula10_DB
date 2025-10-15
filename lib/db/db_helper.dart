@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/foundation.dart';
 
 class DatabaseHelper {
   // Instância única (singleton)
@@ -23,14 +24,16 @@ class DatabaseHelper {
     return _database!;
   }
 
-  // Inicializa o banco e retorna o Database
   Future<Database> _initDB(String fileName) async {
-    // Pega o diretório de documentos da aplicação (onde o DB será salvo)
-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    // Monta o caminho completo até o arquivo do banco
-    final dbPath = join(documentsDirectory.path, fileName);
+    String dbPath;
 
-    // Abre (ou cria) o banco de dados passando um onCreate que cria a tabela
+    if (kIsWeb) {
+      dbPath = fileName;
+    } else {
+      Directory documentsDirectory = await getApplicationDocumentsDirectory();
+      dbPath = join(documentsDirectory.path, fileName);
+    }
+
     return await openDatabase(dbPath, version: 1, onCreate: _createDB);
   }
 
@@ -45,6 +48,13 @@ nome TEXT NOT NULL,
 idade INTEGER NOT NULL,
 dataNascimento TEXT NOT NULL,
 cidadeNascimento TEXT NOT NULL
+)
+''');
+
+    await db.execute('''
+CREATE TABLE cidades (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nomeCidade TEXT NOT NULL
 )
 ''');
   }
