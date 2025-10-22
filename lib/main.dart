@@ -10,6 +10,10 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
+import '../repository/cliente_repository.dart';
+import '../repository/cidade_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,14 +21,24 @@ void main() async {
   await Hive.openBox('clientes');
   await Hive.openBox('cidades');
 
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => ClienteViewModel(ClienteRepository()),
+          create: (_) {
+            final vm = ClienteViewModel();
+            vm.init();
+            return vm;
+          },
         ),
         ChangeNotifierProvider(
-          create: (_) => CidadeViewModel(CidadeRepository()),
+          create: (_) {
+            final vm = CidadeViewModel();
+            vm.init();
+            return vm;
+          },
         ),
       ],
       child: const MyApp(),

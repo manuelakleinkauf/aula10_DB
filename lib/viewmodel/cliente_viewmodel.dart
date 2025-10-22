@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../model/cliente.dart';
 import '../repository/cliente_repository.dart';
+import '../repository/cliente_repository_firebase.dart';
+import '../utils/persistence_helper.dart';
 
-// DTO (Data Transfer Object) para expor dados formatados à View
-// A View NÃO deve acessar o Model diretamente
 class ClienteDTO {
   final int? codigo;
   final String cpf;
@@ -11,7 +11,7 @@ class ClienteDTO {
   final String idade;
   final String dataNascimento;
   final String cidadeNascimento;
-  final String subtitulo; // Dado formatado para exibição
+  final String subtitulo;
 
   ClienteDTO({
     required this.codigo,
@@ -23,7 +23,6 @@ class ClienteDTO {
     required this.subtitulo,
   });
 
-  // Converte Model para DTO
   factory ClienteDTO.fromModel(Cliente cliente) {
     return ClienteDTO(
       codigo: cliente.codigo,
@@ -36,7 +35,6 @@ class ClienteDTO {
     );
   }
 
-  // Converte DTO para Model
   Cliente toModel() {
     return Cliente(
       codigo: codigo,
@@ -49,38 +47,54 @@ class ClienteDTO {
   }
 }
 
-// ViewModel que expõe dados e ações para as Views (usa ChangeNotifier para MVVM reativo)
 class ClienteViewModel extends ChangeNotifier {
-  // Repositório de dados (injeção simples via construtor)
-  final ClienteRepository _repository;
-
-  // Lista interna de clientes (Model) - privada
+  late IClienteRepository _repository;
   List<Cliente> _clientes = [];
-
-  // Lista pública de DTOs que a View irá observar
-  List<ClienteDTO> get clientes =>
-      _clientes.map((c) => ClienteDTO.fromModel(c)).toList();
-
-  // Último filtro usado (para manter a lista consistente ao voltar da tela de edição)
   String _ultimoFiltro = '';
+  bool _usandoFirebase = false;
 
-  // Construtor recebe o repositório
-  ClienteViewModel(this._repository) {
-    // Ao construir o ViewModel, carregamos a lista inicial
-    loadClientes();
+  bool get usandoFirebase => _usandoFirebase;
+
+  Future<void> init() async => await _init();
+
+  Future<void> _init() async {
+    _usandoFirebase = await PersistenceHelper.getUseFirebase();
+    _repository = _usandoFirebase
+        ? ClienteRepositoryFirebase()
+        : ClienteRepository();
+    await loadClientes();
   }
 
-  // Carrega clientes do repositório com filtro opcional
-  Future<void> loadClientes([String filtro = '']) async {
-    // Guarda o filtro atual
-    _ultimoFiltro = filtro;
-    // Busca no repositório
-    _clientes = await _repository.buscar(filtro: filtro);
-    // Notifica listeners (Views que usam Provider/Consumer serão atualizadas)
+  Future<void> aplicarModo(bool usarFirebase) async {
+    _usandoFirebase = usarFirebase;
+    _repository = usarFirebase
+        ? ClienteRepositoryFirebase()
+        : ClienteRepository();
+    await loadClientes(_ultimoFiltro);
     notifyListeners();
   }
 
-  // Adiciona um cliente (recebe dados primitivos da View)
+  Future<void> togglePersistence() async {
+    final current = await PersistenceHelper.getUseFirebase();
+    final novoModo = !current;
+
+    await PersistenceHelper.setUseFirebase(novoModo);
+    _repository = novoModo ? ClienteRepositoryFirebase() : ClienteRepository();
+    _usandoFirebase = novoModo;
+
+    await loadClientes(_ultimoFiltro);
+    notifyListeners();
+  }
+
+  List<ClienteDTO> get clientes =>
+      _clientes.map((c) => ClienteDTO.fromModel(c)).toList();
+
+  Future<void> loadClientes([String filtro = '']) async {
+    _ultimoFiltro = filtro;
+    _clientes = await _repository.buscar(filtro: filtro);
+    notifyListeners();
+  }
+
   Future<void> adicionarCliente({
     required String cpf,
     required String nome,
@@ -96,11 +110,9 @@ class ClienteViewModel extends ChangeNotifier {
       cidadeNascimento: cidadeNascimento,
     );
     await _repository.inserir(cliente);
-    // Recarrega a lista com o último filtro aplicado
     await loadClientes(_ultimoFiltro);
   }
 
-  // Atualiza um cliente (recebe dados primitivos da View)
   Future<void> editarCliente({
     required int codigo,
     required String cpf,
@@ -121,7 +133,6 @@ class ClienteViewModel extends ChangeNotifier {
     await loadClientes(_ultimoFiltro);
   }
 
-  // Remove um cliente pelo código
   Future<void> removerCliente(int codigo) async {
     await _repository.excluir(codigo);
     await loadClientes(_ultimoFiltro);

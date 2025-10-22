@@ -26,7 +26,10 @@ class _CadastroCidadePageState extends State<CadastroCidadePage> {
 
     final vm = Provider.of<CidadeViewModel>(context, listen: false);
 
-    await vm.adicionarCidade(_nomeController.text.trim());
+    await vm.adicionarCidade(
+      nome: _nomeController.text.trim(),
+      estado: _estadoController.text.trim(),
+    );
 
     if (mounted) Navigator.pop(context);
   }
@@ -46,6 +49,13 @@ class _CadastroCidadePageState extends State<CadastroCidadePage> {
                 decoration: const InputDecoration(labelText: 'Nome da cidade'),
                 validator: (v) =>
                     v == null || v.trim().isEmpty ? 'Informe o nome' : null,
+              ),
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: _estadoController,
+                decoration: const InputDecoration(labelText: 'Estado'),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Informe o estado' : null,
               ),
               const SizedBox(height: 20),
               ElevatedButton(onPressed: _salvar, child: const Text('Salvar')),

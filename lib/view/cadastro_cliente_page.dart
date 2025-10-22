@@ -97,7 +97,11 @@ class _CadastroClientePageState extends State<CadastroClientePage> {
       builder: (context) {
         return Dialog(
           child: ChangeNotifierProvider(
-            create: (_) => CidadeViewModel(CidadeRepository()),
+            create: (_) {
+              final vm = CidadeViewModel();
+              vm.init();
+              return vm;
+            },
             child: const BuscaCidadePopup(),
           ),
         );
