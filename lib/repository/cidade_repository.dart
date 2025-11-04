@@ -34,7 +34,13 @@ class CidadeRepository implements ICidadeRepository {
   @override
   Future<List<Cidade>> buscar({String filtro = ''}) async {
     final box = await _box;
-    final all = box.values.cast<Map<String, dynamic>>().toList();
+    final all = box.values
+        .map(
+          (e) => Map<String, dynamic>.from(
+            Map<String, dynamic>.from(e.cast<String, dynamic>()),
+          ),
+        )
+        .toList();
 
     final filtered = filtro.isEmpty
         ? all
