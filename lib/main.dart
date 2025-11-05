@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import 'view/login_view.dart';
 import 'view/lista_cliente.dart';
 import 'viewmodel/auth_viewmodel.dart';
+import 'viewmodel/camera_viewmodel.dart';
 import 'firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'view/camera_test_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +21,7 @@ void main() async {
 
         ChangeNotifierProvider(create: (_) => ClienteViewModel()..init()),
         ChangeNotifierProvider(create: (_) => CidadeViewModel()..init()),
+        Provider(create: (_) => CameraViewModel()..inicializarCamera()),
       ],
       child: const MyApp(),
     ),
@@ -33,7 +36,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Cadastro de Clientes',
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: LoginPage(),
+      home: CameraTestPage(),
     );
   }
 }

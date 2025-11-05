@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodel/cliente_viewmodel.dart';
 import '../viewmodel/cidade_viewmodel.dart';
+import '../view/camera_view.dart';
 import 'cadastro_cliente_page.dart';
 import 'cadastro_cidade_page.dart';
 import '../utils/persistence_helper.dart';
@@ -28,7 +29,7 @@ class _ListaClientesPageState extends State<ListaClientesPage> {
     final cidadeVM = Provider.of<CidadeViewModel>(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Clientes (MVVM + Persistência)')),
+      appBar: AppBar(title: const Text('Clientes (MVVM + Persistencia)')),
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -56,6 +57,18 @@ class _ListaClientesPageState extends State<ListaClientesPage> {
               await clienteVM.loadClientes(_searchController.text);
             },
           ),
+          const SizedBox(height: 10),
+          FloatingActionButton.extended(
+            icon: const Icon(Icons.camera_alt),
+            label: const Text('Camera'),
+            backgroundColor: Colors.green,
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CameraView()),
+              );
+            },
+          ),
         ],
       ),
       body: Column(
@@ -80,7 +93,7 @@ class _ListaClientesPageState extends State<ListaClientesPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Persistência atual: ${clienteVM.usandoFirebase ? "Firebase" : "Banco"}',
+                  'Persistencia atual: ${clienteVM.usandoFirebase ? "Firebase" : "Banco"}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
@@ -95,14 +108,13 @@ class _ListaClientesPageState extends State<ListaClientesPage> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'Modo de persistência alterado para ${novoModo ? "Firebase" : "Banco"}!',
+                          'Modo de persistencia alterado para ${novoModo ? "Firebase" : "Banco"}!',
                         ),
                         duration: const Duration(seconds: 2),
                       ),
                     );
                   },
-
-                  child: const Text('Alternar Persistência'),
+                  child: const Text('Alternar Persistencia'),
                 ),
               ],
             ),
